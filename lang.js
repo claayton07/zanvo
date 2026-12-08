@@ -1,6 +1,7 @@
 // Shows the page in Portuguese or English. Elements carry lang="pt" / lang="en"; the choice is remembered.
 (function () {
-  var saved = localStorage.getItem('zanvo-lang');
+  var asked = new URLSearchParams(location.search).get('lang'); // the app opens pages in its own language
+  var saved = asked === 'pt' || asked === 'en' ? asked : localStorage.getItem('zanvo-lang');
   var lang = saved || ((navigator.language || 'pt').toLowerCase().indexOf('pt') === 0 ? 'pt' : 'en');
   window.zanvoLang = function () { return lang; };
   function apply() {
