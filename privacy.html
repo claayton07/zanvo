@@ -38,8 +38,10 @@
     <li><strong>Supabase</strong>: alojamento da base de dados e das contas (servidores na União Europeia, Irlanda).</li>
     <li><strong>Google</strong>: início de sessão com Google, distribuição da app pela Google Play e pagamento das subscrições Pro (Google Play Billing). Os dados do cartão ou da forma de pagamento ficam na Google: a Zanvo nunca os vê.</li>
     <li><strong>Superwall</strong> (Estados Unidos): mostra o ecrã do plano Pro e confirma com a Google Play se a subscrição está ativa. Recebe um identificador anónimo do telemóvel (e o identificador da sua conta Zanvo, se tiver entrado com Google), dados técnicos do telemóvel (modelo, versão do Android, língua e país), quando o ecrã do Pro é visto ou fechado, e o estado da subscrição (teste, ativa, cancelada). Não recebe os dados da sua loja (produtos, vendas, clientes).</li>
+    <li><strong>Sentry</strong> (servidores na União Europeia, Alemanha): relatórios de erros. Quando a app falha ou fecha sem querer, envia a descrição técnica do erro, o ecrã onde aconteceu, a versão da app, o modelo do telemóvel, a versão do Android e o identificador anónimo da sua conta Zanvo. Antes de enviar, a app retira emails e nomes. Não recebe os dados da sua loja (produtos, vendas, clientes). Os relatórios são apagados ao fim de 90 dias.</li>
+    <li><strong>PostHog</strong> (servidores na União Europeia, Alemanha): estatísticas de uso, para sabermos o que melhorar. Recebe ações simples dentro da app (por exemplo «criou a loja», «fez a primeira venda», «chegou ao limite do plano grátis», «abriu o ecrã do Pro»), a versão da app, o modelo do telemóvel, a língua e o país, com um identificador anónimo. Não recebe os dados da sua loja (produtos, vendas, valores, clientes), nem o seu email ou nome. Pode desligar em <strong>Ajustes → Partilhar estatísticas de uso</strong>. Os dados são apagados ao fim de 12 meses.</li>
   </ul>
-  <p>Se no futuro acrescentarmos outro serviço (por exemplo, relatórios de erros), atualizamos esta página antes.</p>
+  <p>Se no futuro acrescentarmos outro serviço, atualizamos esta página antes.</p>
 
   <h2>6. Segurança</h2>
   <p>As ligações à nuvem são cifradas (HTTPS). Na nuvem, cada conta só tem acesso aos dados da sua própria loja.</p>
@@ -83,8 +85,10 @@
     <li><strong>Supabase</strong>: database and account hosting (servers in the European Union, Ireland).</li>
     <li><strong>Google</strong>: Sign in with Google, distribution of the app through Google Play, and payment of Pro subscriptions (Google Play Billing). Your card or payment details stay with Google: Zanvo never sees them.</li>
     <li><strong>Superwall</strong> (United States): shows the Pro plan screen and checks with Google Play whether the subscription is active. It receives an anonymous identifier of the phone (and your Zanvo account identifier, if you signed in with Google), technical details of the phone (model, Android version, language and country), when the Pro screen is seen or closed, and the subscription status (trial, active, cancelled). It does not receive your shop data (products, sales, customers).</li>
+    <li><strong>Sentry</strong> (servers in the European Union, Germany): error reports. When the app fails or closes unexpectedly, it sends the technical description of the error, the screen where it happened, the app version, the phone model, the Android version and your Zanvo account's anonymous identifier. Before sending, the app removes emails and names. It does not receive your shop data (products, sales, customers). Reports are deleted after 90 days.</li>
+    <li><strong>PostHog</strong> (servers in the European Union, Germany): usage statistics, so we know what to improve. It receives simple actions in the app (for example "created the shop", "made the first sale", "reached the free plan limit", "opened the Pro screen"), the app version, the phone model, language and country, with an anonymous identifier. It does not receive your shop data (products, sales, amounts, customers), nor your email or name. You can turn it off under <strong>Settings → Share usage statistics</strong>. The data is deleted after 12 months.</li>
   </ul>
-  <p>If we add another service in the future (for example error reports), we will update this page first.</p>
+  <p>If we add another service in the future, we will update this page first.</p>
 
   <h2>6. Security</h2>
   <p>Connections to the cloud are encrypted (HTTPS). In the cloud, each account can only reach its own shop's data.</p>
