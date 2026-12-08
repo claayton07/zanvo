@@ -7,7 +7,7 @@
 <meta name="title-pt" content="Zanvo — Apagar conta">
 <meta name="title-en" content="Zanvo — Delete account">
 <link rel="stylesheet" href="style.css?v=2">
-<script src="lang.js?v=2"></script>
+<script src="lang.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -71,7 +71,7 @@
   client.auth.onAuthStateChange(function (_e, session) { if ($('done').hidden) show(session); });
 
   $('signin').onclick = function () {
-    client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+    client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + '?lang=' + window.zanvoLang() } });
   };
   $('signout').onclick = function () { client.auth.signOut({ scope: 'local' }); };
   $('word').oninput = checkWord;
