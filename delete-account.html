@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zanvo — Apagar conta</title>
+<meta name="title-pt" content="Zanvo — Apagar conta">
+<meta name="title-en" content="Zanvo — Delete account">
+<link rel="stylesheet" href="style.css">
+<script src="lang.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./">Zanvo</a>
+  <div class="lang"><button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button></div>
+</header>
+<main>
+<section lang="pt">
+  <h1>Apagar a sua conta Zanvo</h1>
+  <p>Isto apaga a sua conta e tudo o que a loja tem na nuvem: produtos, vendas, stock, clientes e perfis. Não pode ser desfeito. Os dados que estão no telemóvel ficam lá até desinstalar a app.</p>
+  <p class="muted">Também pode apagar na app: Ajustes → Conta e nuvem → Apagar conta.</p>
+</section>
+<section lang="en">
+  <h1>Delete your Zanvo account</h1>
+  <p>This deletes your account and everything your shop has in the cloud: products, sales, stock, customers and profiles. It cannot be undone. Data on the phone stays there until you uninstall the app.</p>
+  <p class="muted">You can also delete it in the app: Settings → Account &amp; cloud → Delete account.</p>
+</section>
+
+<div class="card" id="step-signin" hidden>
+  <p lang="pt">Primeiro, entre com a conta Google que usa na Zanvo.</p>
+  <p lang="en">First, sign in with the Google account you use in Zanvo.</p>
+  <button class="btn" id="signin"><span lang="pt">Entrar com Google</span><span lang="en">Sign in with Google</span></button>
+</div>
+
+<div class="card" id="step-delete" hidden>
+  <p><span lang="pt">Ligado como</span><span lang="en">Signed in as</span> <strong id="email"></strong></p>
+  <label for="word"><span lang="pt">Escreva <strong>APAGAR</strong> para confirmar</span><span lang="en">Type <strong>DELETE</strong> to confirm</span></label>
+  <input id="word" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <button class="btn danger" id="delete" disabled><span lang="pt">Apagar a minha conta</span><span lang="en">Delete my account</span></button>
+  <p></p>
+  <button class="btn ghost" id="signout"><span lang="pt">Usar outra conta</span><span lang="en">Use another account</span></button>
+</div>
+
+<div class="notice ok" id="done" hidden>
+  <span lang="pt">A sua conta e os dados da loja na nuvem foram apagados.</span>
+  <span lang="en">Your account and the shop's cloud data were deleted.</span>
+</div>
+<div class="notice err" id="error" hidden>
+  <span lang="pt">Não foi possível apagar a conta. Verifique a ligação à internet e tente de novo.</span>
+  <span lang="en">Could not delete the account. Check the internet connection and try again.</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+  // Public values only (the same ones the app ships). Deleting is done by the delete-account Edge Function.
+  var client = supabase.createClient('https://wkpzlpexmjgmigzvnuiu.supabase.co', 'sb_publishable_dMCFouhUx419Li6cYkgRAg_Imx9SESx');
+  var $ = function (id) { return document.getElementById(id); };
+  var WORDS = { pt: 'APAGAR', en: 'DELETE' };
+
+  function show(session) {
+    $('step-signin').hidden = !!session;
+    $('step-delete').hidden = !session;
+    if (session) $('email').textContent = session.user.email || '';
+  }
+  function checkWord() {
+    var typed = $('word').value.trim().toUpperCase();
+    $('delete').disabled = typed !== WORDS.pt && typed !== WORDS.en;
+  }
+
+  client.auth.getSession().then(function (r) { show(r.data.session); });
+  client.auth.onAuthStateChange(function (_e, session) { if ($('done').hidden) show(session); });
+
+  $('signin').onclick = function () {
+    client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+  };
+  $('signout').onclick = function () { client.auth.signOut({ scope: 'local' }); };
+  $('word').oninput = checkWord;
+  $('delete').onclick = function () {
+    $('delete').disabled = true;
+    $('error').hidden = true;
+    client.functions.invoke('delete-account', { method: 'POST' }).then(function (r) {
+      if (r.error || !r.data || !r.data.deleted) { $('error').hidden = false; checkWord(); return; }
+      $('done').hidden = false;
+      $('step-delete').hidden = true;
+      client.auth.signOut({ scope: 'local' });
+    });
+  };
+</script>
+</main>
+<footer>
+  <span lang="pt"><a href="privacy.html">Privacidade</a><a href="terms.html">Termos</a><a href="delete-account.html">Apagar conta</a></span>
+  <span lang="en"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete account</a></span>
+  <p>© 2026 Zanvo</p>
+</footer>
+</body>
+</html>
