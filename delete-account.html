@@ -19,11 +19,13 @@
   <h1>Apagar a sua conta Zanvo</h1>
   <p>Isto apaga a sua conta e tudo o que a loja tem na nuvem: produtos, vendas, stock, clientes e perfis. Não pode ser desfeito. Os dados que estão no telemóvel ficam lá até desinstalar a app.</p>
   <p class="muted">Também pode apagar na app: Ajustes → Conta e nuvem → Apagar conta.</p>
+  <p>Só quer uma cópia dos seus dados? Entre em baixo e descarregue-a, sem apagar nada.</p>
 </section>
 <section lang="en">
   <h1>Delete your Zanvo account</h1>
   <p>This deletes your account and everything your shop has in the cloud: products, sales, stock, customers and profiles. It cannot be undone. Data on the phone stays there until you uninstall the app.</p>
   <p class="muted">You can also delete it in the app: Settings → Account &amp; cloud → Delete account.</p>
+  <p>Only want a copy of your data? Sign in below and download it, without deleting anything.</p>
 </section>
 
 <div class="card" id="step-signin" hidden>
@@ -34,6 +36,10 @@
 
 <div class="card" id="step-delete" hidden>
   <p><span lang="pt">Ligado como</span><span lang="en">Signed in as</span> <strong id="email"></strong></p>
+  <p class="muted"><span lang="pt">Antes de apagar, pode guardar uma cópia de tudo o que a loja tem na nuvem (sem as fotografias e os PINs).</span><span lang="en">Before deleting, you can keep a copy of everything your shop has in the cloud (without photos and PINs).</span></p>
+  <button class="btn ghost" id="export"><span lang="pt">Descarregar os meus dados</span><span lang="en">Download my data</span></button>
+  <p class="notice err" id="export-error" role="alert" hidden><span lang="pt">Não foi possível juntar todos os dados. Tente de novo.</span><span lang="en">Could not gather all the data. Please try again.</span></p>
+  <p></p>
   <label for="word"><span lang="pt">Escreva <strong>APAGAR</strong> para confirmar</span><span lang="en">Type <strong>DELETE</strong> to confirm</span></label>
   <input id="word" autocomplete="off" autocapitalize="characters" spellcheck="false">
   <button class="btn danger" id="delete" disabled><span lang="pt">Apagar a minha conta</span><span lang="en">Delete my account</span></button>
@@ -75,6 +81,36 @@
   };
   $('signout').onclick = function () { client.auth.signOut({ scope: 'local' }); };
   $('word').oninput = checkWord;
+  // Everything the shop has, table by table. Row Level Security only lets this owner's rows through.
+  var TABLES = ['shops', 'categories', 'products', 'payment_methods', 'profiles', 'register_sessions', 'customers', 'sales', 'sale_lines', 'sale_payments',
+    'sale_voids', 'cash_movements', 'stock_movements', 'loyalty_ledger', 'credit_ledger'];
+  async function allRows(table) {
+    var rows = [], last = null;
+    for (;;) {
+      var q = client.from(table).select('*').order('id').limit(1000);
+      if (last !== null) q = q.gt('id', last);
+      var r = await q;
+      if (r.error) throw r.error;
+      if (!r.data.length) return rows;
+      rows = rows.concat(r.data);
+      last = r.data[r.data.length - 1].id;
+    }
+  }
+  $('export').onclick = async function () {
+    $('export').disabled = true;
+    $('export-error').hidden = true;
+    try {
+      var out = { app: 'Zanvo', format: 1, exported_at: new Date().toISOString(), tables: {} };
+      for (var i = 0; i < TABLES.length; i++) out.tables[TABLES[i]] = await allRows(TABLES[i]);
+      out.tables.profiles.forEach(function (p) { delete p.pin_hash; }); // a 4-digit PIN could be worked out from it
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+      a.download = 'zanvo-dados.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    } catch (e) { $('export-error').hidden = false; }
+    $('export').disabled = false;
+  };
   $('delete').onclick = function () {
     $('delete').disabled = true;
     $('error').hidden = true;
